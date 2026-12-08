@@ -136,6 +136,7 @@ public class NodeGraphLauncher {
             false,
             RuneLite.DEFAULT_SESSION_FILE,
             null,
+            null,
             false,
             false
         ));

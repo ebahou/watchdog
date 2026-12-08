@@ -147,3 +147,24 @@ tasks.register("shadowJarNGE", Jar) {
         println(archiveFileName.get())
     }
 }
+
+// For sideloading into an existing RuneLite install: bundles the plugin's own
+// classes plus its non-RuneLite runtime deps (e.g. jaco-mp3-player), but not
+// the RuneLite client itself (unlike shadowJar, which is for standalone launching).
+tasks.register("sideloadJar", Jar) {
+    dependsOn configurations.runtimeClasspath
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from sourceSets.main.output
+    from({
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    })
+    exclude("META-INF/INDEX.LIST")
+    exclude("META-INF/*.SF")
+    exclude("META-INF/*.DSA")
+    exclude("META-INF/*.RSA")
+    exclude "**/module-info.class"
+
+    group = BasePlugin.BUILD_GROUP
+    destinationDirectory = file('jars')
+    archiveFileName = "${rootProject.name}-${project.version}-sideload.jar"
+}
