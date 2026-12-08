@@ -28,11 +28,8 @@ import javax.inject.Singleton;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.util.Arrays;
-import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -109,28 +106,8 @@ public class WatchdogPanel extends PluginPanel {
         title.setFont(title.getFont().deriveFont(Font.BOLD));
         title.setHorizontalAlignment(JLabel.LEFT);
         title.setForeground(Color.WHITE);
-        if (WatchdogPlugin.getInstance().isInBannedArea()) {
-            title.setForeground(Color.RED);
-            List<String> regions = Arrays.stream(Region.values())
-                .map(Region::toString)
-                .collect(Collectors.toList());
-            StringBuilder tooltip = new StringBuilder("You are in a banned area. Watchdog is disabled in the following areas:\n");
-            StringBuilder line = new StringBuilder();
-            for (String region : regions) {
-                if (line.length() + region.length() > 60) {
-                    tooltip.append(line).append("\n");
-                    line = new StringBuilder();
-                }
-                line.append(region).append(", ");
-            }
-            line.delete(line.length() - 2, line.length());
-            tooltip.append(line);
-            title.setToolTipText(tooltip.toString());
-        } else {
-            title.setForeground(Color.WHITE);
-            boolean isPreRelease = !PLUGIN_VERSION_PHASE.equals("release") && !PLUGIN_VERSION_PHASE.isEmpty();
-            title.setToolTipText("Watchdog v" + (isPreRelease ? PLUGIN_VERSION_FULL : PLUGIN_VERSION));
-        }
+        boolean isPreRelease = !PLUGIN_VERSION_PHASE.equals("release") && !PLUGIN_VERSION_PHASE.isEmpty();
+        title.setToolTipText("Watchdog v" + (isPreRelease ? PLUGIN_VERSION_FULL : PLUGIN_VERSION));
         titlePanel.add(title);
 
         JLabel version = new JLabel("v"+PLUGIN_VERSION);

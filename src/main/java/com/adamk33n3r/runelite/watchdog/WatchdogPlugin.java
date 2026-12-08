@@ -11,8 +11,6 @@ import com.adamk33n3r.runelite.watchdog.ui.notifications.screenmarker.ScreenMark
 
 import net.runelite.api.Client;
 import net.runelite.api.MessageNode;
-import net.runelite.api.WorldView;
-import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.*;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.client.config.ConfigManager;
@@ -42,7 +40,6 @@ import net.runelite.client.util.HotkeyListener;
 import okhttp3.OkHttpClient;
 
 import javax.inject.Inject;
-import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
 import java.util.List;
 import java.util.Properties;
@@ -134,9 +131,7 @@ public class WatchdogPlugin extends Plugin {
     private OkHttpClient httpClient;
 
     private AsyncBufferedImage icon;
-    private AsyncBufferedImage iconDisabled;
     private NavigationButton navButton;
-    private NavigationButton navButtonDisabled;
 
     @Getter
     private static WatchdogPlugin instance;
@@ -151,9 +146,6 @@ public class WatchdogPlugin extends Plugin {
     private final Queue<NotificationFired> notificationsQueue = EvictingQueue.create(20);
 
     private final ConcurrentHashMap<Alert, Set<AlertProcessor>> alertProcessors = new ConcurrentHashMap<>();
-
-    @Getter
-    private boolean isInBannedArea = false;
 
     private final List<HotkeyListener> hotkeyListeners = List.of(
         new HotkeyListener(() -> config.clearAllHotkey()) {
@@ -227,7 +219,6 @@ public class WatchdogPlugin extends Plugin {
         this.eventHandler.initializePluginVars();
 
         this.icon = this.itemManager.getImage(ItemID.WIN05_BELLBAUBLE_UNPAINTED);
-        this.iconDisabled = this.itemManager.getImage(ItemID.WIN05_BELLBAUBLE_RED);
 
         this.rebuildSidePanelButtons();
 
@@ -244,28 +235,13 @@ public class WatchdogPlugin extends Plugin {
         if (this.navButton != null) {
             this.clientToolbar.removeNavigation(this.navButton);
         }
-        if (this.navButtonDisabled != null) {
-            this.clientToolbar.removeNavigation(this.navButtonDisabled);
-        }
         this.navButton = NavigationButton.builder()
             .tooltip("Watchdog")
             .icon(icon)
             .priority(this.config.sidePanelPriority())
             .panel(this.panel.getMuxer())
             .build();
-        this.navButtonDisabled = NavigationButton.builder()
-            .tooltip("Watchdog (In disabled area)")
-            .icon(iconDisabled)
-            .priority(this.config.sidePanelPriority())
-            .panel(this.panel.getMuxer())
-            .build();
-        this.icon.onLoaded(() -> {
-            if (this.isInBannedArea) {
-                this.clientToolbar.addNavigation(this.navButtonDisabled);
-            } else {
-                this.clientToolbar.addNavigation(this.navButton);
-            }
-        });
+        this.icon.onLoaded(() -> this.clientToolbar.addNavigation(this.navButton));
     }
 
     @Override
@@ -275,7 +251,6 @@ public class WatchdogPlugin extends Plugin {
         this.eventBus.unregister(this.eventHandler);
         this.eventBus.unregister(this.objectMarkerManager);
         this.clientToolbar.removeNavigation(this.navButton);
-        this.clientToolbar.removeNavigation(this.navButtonDisabled);
         this.overlayManager.remove(this.flashOverlay);
         this.overlayManager.remove(this.notificationOverlay);
         this.overlayManager.remove(this.objectMarkerOverlay);
@@ -333,28 +308,6 @@ public class WatchdogPlugin extends Plugin {
 
     @Subscribe
     private void onGameTick(GameTick gameTick) {
-        int regionID = WorldPoint.fromLocalInstance(this.client, this.client.getLocalPlayer().getLocalLocation()).getRegionID();
-        boolean before = this.isInBannedArea;
-        WorldView worldView = this.client.getLocalPlayer().getWorldView();
-        this.isInBannedArea = Region.isBannedRegion(regionID, worldView);
-
-        // State changed so switch panel icon
-        if (before != this.isInBannedArea) {
-            if (this.isInBannedArea) {
-                this.clientToolbar.removeNavigation(this.navButton);
-                this.clientToolbar.addNavigation(this.navButtonDisabled);
-                if (this.panel.getMuxer().isActive()) {
-                    SwingUtilities.invokeLater(() -> this.clientToolbar.openPanel(this.navButtonDisabled));
-                }
-            } else {
-                this.clientToolbar.removeNavigation(this.navButtonDisabled);
-                this.clientToolbar.addNavigation(this.navButton);
-                if (this.panel.getMuxer().isActive()) {
-                    SwingUtilities.invokeLater(() -> this.clientToolbar.openPanel(this.navButton));
-                }
-            }
-        }
-
         this.popupManager.processPopupQueue();
     }
 
