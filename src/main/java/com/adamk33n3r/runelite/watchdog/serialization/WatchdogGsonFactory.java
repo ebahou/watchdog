@@ -56,6 +56,7 @@ public class WatchdogGsonFactory {
             .registerSubtype(XPDropAlert.class)
             .registerSubtype(SoundFiredAlert.class)
             .registerSubtype(SpawnedAlert.class)
+            .registerSubtype(NpcAnimationAlert.class)
             .registerSubtype(InventoryAlert.class)
             .registerSubtype(AlertGroup.class)
             .registerSubtype(LocationAlert.class)

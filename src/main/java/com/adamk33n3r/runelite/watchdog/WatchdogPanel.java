@@ -219,6 +219,8 @@ public class WatchdogPanel extends PluginPanel {
             return new AlertPanel<>(this, new SoundFiredAlertPanel((SoundFiredAlert) alert, onChange));
         if (alert instanceof SpawnedAlert)
             return new AlertPanel<>(this, new SpawnedAlertPanel((SpawnedAlert) alert, onChange));
+        if (alert instanceof NpcAnimationAlert)
+            return new AlertPanel<>(this, new NpcAnimationAlertPanel((NpcAnimationAlert) alert, onChange));
         if (alert instanceof InventoryAlert)
             return new AlertPanel<>(this, new InventoryAlertPanel((InventoryAlert) alert, onChange));
         if (alert instanceof AlertGroup)

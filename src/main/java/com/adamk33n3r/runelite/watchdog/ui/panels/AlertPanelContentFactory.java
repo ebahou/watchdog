@@ -35,6 +35,8 @@ public class AlertPanelContentFactory {
             return new PlayerChatAlertPanel((PlayerChatAlert) alert, onChange);
         if (alert instanceof SpawnedAlert)
             return new SpawnedAlertPanel((SpawnedAlert) alert, onChange);
+        if (alert instanceof NpcAnimationAlert)
+            return new NpcAnimationAlertPanel((NpcAnimationAlert) alert, onChange);
         if (alert instanceof StatChangedAlert)
             return new StatChangedAlertPanel((StatChangedAlert) alert, onChange);
         if (alert instanceof InventoryAlert)

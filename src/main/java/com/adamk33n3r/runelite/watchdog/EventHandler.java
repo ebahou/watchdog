@@ -700,6 +700,29 @@ public class EventHandler {
             a -> Util.matchPattern(a, overheadTextChanged.getOverheadText()));
     }
 
+    //region NPC Animation
+    @Subscribe
+    public void onAnimationChanged(AnimationChanged animationChanged) {
+        Actor actor = animationChanged.getActor();
+        if (!(actor instanceof NPC)) {
+            return;
+        }
+
+        NPC npc = (NPC) actor;
+        final int npcId = npc.getId();
+        final int animationId = npc.getAnimation();
+        final String[] triggerValues = { npc.getName(), "" + npcId, "" + animationId };
+
+        this.alertManager.getAllEnabledAlertsOfType(NpcAnimationAlert.class)
+            .filter(alert -> alert.getNpcId() == npcId && alert.getAnimationId() == animationId)
+            .forEach(alert -> this.fireAlert(alert, triggerValues));
+
+        this.fireAdvancedAlertTriggers(NpcAnimationAlert.class,
+            a -> a.getNpcId() == npcId && a.getAnimationId() == animationId,
+            a -> triggerValues);
+    }
+    //endregion
+
     @Subscribe
     private void onGameTick(GameTick gameTick) {
         // Location alerts

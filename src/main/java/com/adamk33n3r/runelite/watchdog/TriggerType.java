@@ -17,6 +17,7 @@ public enum TriggerType implements Displayable {
     XP_DROP("XP Drop", "Get an xp drop", XPDropAlert.class),
     SOUND_FIRED("Sound Fired", "When a sound effect plays", SoundFiredAlert.class),
     SPAWNED_OBJECT("Spawned Object", "When an object, player, or npc spawns or despawns", SpawnedAlert.class),
+    NPC_ANIMATION("NPC Animation", "When an NPC performs a specific animation", NpcAnimationAlert.class),
     INVENTORY("Inventory", "When your inventory is full, empty, or contains certain items", InventoryAlert.class),
     LOCATION("Location", "Triggers when you near a set location", LocationAlert.class),
     // Keep this last so that people maybe won't try to use it over the chat one
